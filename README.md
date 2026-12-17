@@ -2,7 +2,7 @@
 
 Python tool that decides which depot a customer should pick up empty containers from. It reads Excel files, cleans and checks the data, calculates a customer-to-depot distance matrix with the Haversine formula, allocates stock with three different strategies and writes a formatted Excel report. A Streamlit dashboard sits on top for interactive use.
 
-> **Portfolio project.** I built this on my own as an independent demonstration. It is inspired by distance-matrix and depot-allocation work I did in Excel and Python as a working student in container logistics. It contains no employer code, data, rates, depot IDs or rules: all companies, customers, stock levels and costs are synthetic, and city coordinates are public approximate values. Inventory tracking, cost optimisation, weighted scoring, split allocation, the dashboard and CI are extensions I added for this portfolio version.
+> **Portfolio project.** An independent demonstration, not employer software. It is inspired by distance-matrix and depot-allocation work I did in Excel and Python as a working student in container logistics. It contains no employer code, data, rates, depot IDs or rules: all companies, customers, stock levels and costs are synthetic, and city coordinates are public approximate values. Inventory tracking, cost optimisation, weighted scoring, split allocation, the dashboard and CI are extensions in this portfolio version.
 
 ![Dashboard map](screenshots/01_map.png)
 
