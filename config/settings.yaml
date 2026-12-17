@@ -1,0 +1,123 @@
+# DepotFlow settings. Every business rule used by the pipeline lives here.
+# All cost figures are fictional and only for demonstration.
+
+random_seed: 42
+
+input:
+  pickup_requests: data/sample/pickup_requests.xlsx
+  depot_master: data/sample/depot_master.xlsx
+  container_inventory: data/sample/container_inventory.xlsx
+
+output:
+  directory: output
+  # Excel allows 16,384 columns; larger matrices are split into several sheets
+  max_matrix_columns_per_sheet: 16000
+
+# Column names the loader accepts for each field (case and spaces are ignored).
+column_mappings:
+  requests:
+    request_id: [request id, request_id, req id]
+    customer_id: [customer id, customer_id]
+    location: [customer location, location, customer name]
+    country: [country, country code]
+    city: [city]
+    postal_code: [postal code, zip, zip code]
+    latitude: [latitude, lat]
+    longitude: [longitude, lon, lng]
+    container_type: [required container type, container type, equipment type]
+    quantity: [required quantity, quantity, qty]
+    pickup_date: [pickup date, requested date]
+    priority: [request priority, priority]
+  depots:
+    depot_id: [depot id, depot_id]
+    depot_name: [depot name, name]
+    country: [country, country code]
+    city: [city]
+    postal_code: [postal code, zip]
+    latitude: [latitude, lat]
+    longitude: [longitude, lon, lng]
+    max_capacity: [maximum capacity, max capacity, capacity]
+    supported_types: [supported container types, supported types]
+    status: [operational status, status]
+  inventory:
+    depot_id: [depot id, depot_id]
+    container_type: [container type, equipment type]
+    total_inventory: [total inventory, total]
+    available: [available containers, available]
+    reserved: [reserved containers, reserved]
+    handling_cost: [handling cost, handling cost per container]
+    currency: [currency]
+    updated_at: [inventory update timestamp, updated at, timestamp]
+
+container_types: [20GP, 40GP, 40HC, 45HC]
+
+# Spellings found in real files that mean the same container type
+container_type_aliases:
+  "20": 20GP
+  20DV: 20GP
+  "20'GP": 20GP
+  "20 GP": 20GP
+  "40": 40GP
+  40DV: 40GP
+  "40 GP": 40GP
+  40HQ: 40HC
+  "40 HC": 40HC
+  "40'HC": 40HC
+  45HQ: 45HC
+  "45 HC": 45HC
+
+priority_order:
+  High: 1
+  Medium: 2
+  Low: 3
+
+allocation:
+  strategy: balanced          # nearest | cost | balanced
+  max_distance_km: 300        # straight-line (great-circle) distance
+  allow_split: true           # serve one request from several depots if needed
+  top_alternatives: 3
+  weights:                    # balanced strategy only; must add up to 1
+    distance: 0.5
+    cost: 0.3
+    availability: 0.2
+
+cost:
+  currency: EUR
+  cost_per_km: 1.60           # per truck and km
+  round_trip: true            # truck drives depot -> customer -> depot
+  min_transport_charge: 120.0 # per truck trip
+  containers_per_truck:
+    20GP: 2
+    40GP: 1
+    40HC: 1
+    45HC: 1
+  regional_factor:            # multiplies the per-km rate by country
+    default: 1.0
+    CH: 1.35
+    NO: 1.30
+    DK: 1.15
+    SE: 1.15
+    GB: 1.15
+    PL: 0.80
+    CZ: 0.85
+    HU: 0.80
+    RO: 0.75
+    ES: 0.90
+    PT: 0.85
+    IT: 0.95
+  # Illustrative conversion rates to EUR (fictional, for the demo only)
+  fx_to_eur:
+    EUR: 1.0
+    CHF: 1.05
+    GBP: 1.17
+    PLN: 0.23
+    CZK: 0.040
+    SEK: 0.088
+    NOK: 0.086
+    DKK: 0.134
+    HUF: 0.0025
+    RON: 0.20
+  # Savings are measured against this baseline choice:
+  #   average_eligible = average cost of all depots that could have served the request
+  #   nearest          = the nearest eligible depot
+  baseline: nearest
